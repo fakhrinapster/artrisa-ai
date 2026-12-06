@@ -66,7 +66,7 @@ def generate(req: Req):
     return {"images": images, "seeds": seeds}
 
 # GANTI TOKEN NGROK KAMU DI SINI - daftar gratis di ngrok.com, copy token-nya
-ngrok.set_auth_token("ISI_TOKEN_NGROK_KAMU_DI_SINI")
+ngrok.set_auth_token("3N6AD4VOGNx0Jpfh2PxlW2gqeuT_27q5GkzssWG5PKfNLKLPU")
 public_url = ngrok.connect(8000)
 print("=== API URL - COPY INI KE index.html ===")
 print(public_url)
