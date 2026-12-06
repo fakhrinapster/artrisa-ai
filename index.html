@@ -1,156 +1,34 @@
 <!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ARTRISA AI - Text & Image to Image</title>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARTRISA AI - SDXL No Sensor</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
-body{display:flex;height:100vh;background:#fff;color:#1F1E1D;overflow:hidden}
-.sidebar{width:280px;background:#F0EEE6;padding:16px;display:flex;flex-direction:column;gap:12px;border-right:1px solid #e5e0d5}
-.logo{font-size:20px;font-weight:800}
-.newbtn{background:#D97757;color:#fff;border:0;padding:10px;border-radius:12px;cursor:pointer;font-weight:600}
-.hist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px}
-.hist-item{background:#fff;padding:10px;border-radius:10px;cursor:pointer;font-size:13px;border:1px solid #eee}
-.main{flex:1;display:flex;flex-direction:column}
-.top{padding:12px 16px;border-bottom:1px solid #eee;display:flex;gap:10px;align-items:center}
-.top input{flex:1;padding:10px 12px;border:1px solid #ddd;border-radius:10px}
-.top button{background:#111;color:#fff;border:0;padding:10px 14px;border-radius:10px;cursor:pointer}
-.gallery{flex:1;overflow:auto;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
-.gallery img{width:100%;border-radius:12px;border:1px solid #eee}
-.card{background:#faf9f5;border:1px solid #eee;border-radius:12px;padding:10px}
-.card .actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.card .actions button{padding:6px 10px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-size:12px}
-.promptbox{padding:14px;border-top:1px solid #eee;background:#fff}
-.promptbox textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:16px;resize:none;height:70px}
-.row{display:flex;gap:8px;margin-top:8px}
-.row button{padding:10px 14px;border-radius:10px;border:0;cursor:pointer}
-.btn-upload{background:#eee}
-.btn-gen{background:#D97757;color:#fff;flex:1;font-weight:700}
-.preview{width:64px;height:64px;object-fit:cover;border-radius:8px;display:none}
-.panel{width:320px;background:#FAF9F5;border-left:1px solid #eee;padding:16px;overflow:auto}
-.panel h3{margin:14px 0 8px;font-size:14px}
-.panel label{font-size:13px;display:block;margin:6px 0}
-.panel select,.panel input[type=text],.panel input[type=number]{width:100%;padding:8px;border:1px solid #ddd;border-radius:8px;background:#fff}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.grid2 button{padding:8px;border:1px solid #ddd;background:#fff;border-radius:8px;cursor:pointer;font-size:12px}
-.grid2 button.active{background:#111;color:#fff}
-input[type=range]{width:100%}
-.status{font-size:12px;color:#666;margin-top:6px}
-@media(max-width:900px){.sidebar{display:none}.panel{display:none}.gallery{grid-template-columns:1fr}}
-</style>
-</head>
+body{margin:0;font-family:Inter,Arial;background:#F0EEE6;color:#222}
+header{padding:14px 18px;background:#fff;border-bottom:1px solid #ddd;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header b{font-size:20px}
+input,select,textarea{padding:10px;border:1px solid #ccc;border-radius:10px;width:100%;box-sizing:border-box}
+button{padding:12px 18px;border:0;border-radius:10px;background:#E85D2A;color:#fff;font-weight:700;cursor:pointer}
+.wrap{max-width:900px;margin:0 auto;padding:0 14px 30px}
+.card{background:#fff;padding:14px;border-radius:14px;margin-top:12px}
+img{width:100%;border-radius:12px;margin-top:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style></head>
 <body>
-<div class="sidebar">
-<div class="logo">ARTRISA AI</div>
-<button class="newbtn" onclick="newChat()">+ Gambar Baru</button>
-<div style="font-size:12px;color:#666">History</div>
-<div class="hist" id="hist"></div>
-<div style="font-size:12px;color:#888">ARTRISA Production • Riset Pribadi • Mode Mentah • safety_checker = None</div>
+<header><b>ARTRISA AI</b><span>SDXL - No Sensor - L4</span>
+<input id="api" placeholder="Paste API URL ngrok di sini, contoh: https://xxxx.ngrok-free.app" style="flex:1;min-width:260px">
+<button onclick="test()">Test Konek</button><span id="st"></span></header>
+<div class="wrap">
+<div class="card">
+<textarea id="p" rows="3" placeholder="Prompt gambar: wanita indonesia keturunan belanda jawa, wearing kebaya merah, ..."></textarea>
+<div class="row" style="margin-top:10px">
+<select id="ratio"><option value="1024x1024">1:1 - 1024x1024</option><option value="768x1360">9:16 - HP</option><option value="1360x768">16:9 - YouTube</option><option value="832x1216">4:5 - IG</option></select>
+<input id="seed" type="number" placeholder="Seed (kosong = acak)">
 </div>
-
-<div class="main">
-<div class="top">
-<input id="apiUrl" placeholder="Tempel API URL Colab di sini, misal: https://xxxx.ngrok-free.app">
-<button onclick="testApi()">Test Konek</button>
-<span id="apiStatus" class="status"></span>
-</div>
-<div class="gallery" id="gallery">
-<div class="card" style="grid-column:span 2;text-align:center;padding:30px;color:#666">
-<b>ARTRISA AI siap.</b><br><br>
-1. Paste API URL dari Colab di atas, klik Test Konek<br>
-2. Ketik prompt di bawah, pilih Rasio & Variasi di kanan<br>
-3. Klik Generate<br><br>
-Contoh: wanita indonesia keturunan belanda jawa, wearing kebaya merah, standing in pasar tradisional, golden hour
+<button onclick="gen()" style="margin-top:10px;width:100%">Generate Gambar - SDXL</button>
+<div id="out"></div>
 </div>
 </div>
-<div class="promptbox">
-<img id="preview" class="preview">
-<textarea id="prompt" placeholder="Ketik prompt gambar... misal: wanita indonesia keturunan belanda jawa, wearing kebaya merah"></textarea>
-<div class="row">
-<input type="file" id="refFile" accept="image/*" style="display:none" onchange="previewRef(event)">
-<button class="btn-upload" onclick="document.getElementById('refFile').click()">+ Upload Referensi</button>
-<button class="btn-upload" onclick="clearRef()">Hapus Referensi</button>
-<button class="btn-gen" onclick="generate()">Generate →</button>
-</div>
-<div id="status" class="status"></div>
-</div>
-</div>
-
-<div class="panel">
-<h3>Mode</h3>
-<div class="grid2">
-<button id="modeTxt" class="active" onclick="setMode('txt')">Text to Image</button>
-<button id="modeImg" onclick="setMode('img')">Image to Image</button>
-</div>
-<h3>Rasio Gambar</h3>
-<div class="grid2" id="ratioBtns"></div>
-<div style="display:flex;gap:6px;margin-top:6px">
-<input type="number" id="wInput" value="1024" placeholder="Width">
-<input type="number" id="hInput" value="1024" placeholder="Height">
-</div>
-<h3>Jumlah Variasi</h3>
-<div class="grid2" id="varBtns"></div>
-<h3>Style</h3>
-<select id="style">
-<option value="photorealistic, professional photography, 8k, highly detailed, natural skin">Photorealistic (Default)</option>
-<option value="cinematic, movie still, dramatic lighting">Cinematic</option>
-<option value="anime, studio ghibli style">Anime</option>
-<option value="3d render, pixar style">3D</option>
-<option value="vintage photo, film grain">Vintage</option>
-<option value="fashion magazine, editorial photography">Fashion Magazine</option>
-</select>
-<h3>Negative Prompt</h3>
-<input type="text" id="neg" value="ugly, deformed, distorted face, extra fingers, extra hands, blurry, cartoon, ghost, horror">
-<h3>Steps: <span id="stepsVal">30</span></h3>
-<input type="range" id="steps" min="20" max="50" value="30" oninput="document.getElementById('stepsVal').innerText=this.value">
-<h3>CFG / Guidance: <span id="cfgVal">7.5</span></h3>
-<input type="range" id="cfg" min="5" max="15" step="0.5" value="7.5" oninput="document.getElementById('cfgVal').innerText=this.value">
-<h3>Seed</h3>
-<div style="display:flex;gap:6px">
-<input type="number" id="seed" placeholder="Kosong = Random">
-<button onclick="document.getElementById('seed').value=Math.floor(Math.random()*999999)">Random</button>
-</div>
-<h3>Strength (Image to Image): <span id="strVal">0.7</span></h3>
-<input type="range" id="strength" min="0.3" max="0.9" step="0.1" value="0.7" oninput="document.getElementById('strVal').innerText=this.value">
-<div style="font-size:11px;color:#888;margin-top:12px">0.3 = mirip asli • 0.7 = tengah • 0.9 = beda total</div>
-</div>
-
 <script>
-let mode='txt', ratio='1:1', variasi=2, refData=null;
-const ratios={'1:1':[1024,1024],'9:16':[768,1344],'16:9':[1344,768],'4:5':[1024,1280],'3:4':[768,1024],'4:3':[1024,768],'3:2':[1216,832],'2:3':[832,1216]};
-const rb=document.getElementById('ratioBtns');
-Object.keys(ratios).forEach(k=>{let b=document.createElement('button');b.innerText=k;b.onclick=()=>{ratio=k;document.querySelectorAll('#ratioBtns button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById('wInput').value=ratios[k][0];document.getElementById('hInput').value=ratios[k][1];};if(k=='1:1')b.classList.add('active');rb.appendChild(b);});
-const vb=document.getElementById('varBtns');
-[1,2,3,4].forEach(n=>{let b=document.createElement('button');b.innerText=n+' Variasi';b.onclick=()=>{variasi=n;document.querySelectorAll('#varBtns button').forEach(x=>x.classList.remove('active'));b.classList.add('active');};if(n==2)b.classList.add('active');vb.appendChild(b);});
-function setMode(m){mode=m;document.getElementById('modeTxt').classList.toggle('active',m=='txt');document.getElementById('modeImg').classList.toggle('active',m=='img');}
-function previewRef(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{refData=r.result;let p=document.getElementById('preview');p.src=refData;p.style.display='block';setMode('img');};r.readAsDataURL(f);}
-function clearRef(){refData=null;document.getElementById('preview').style.display='none';document.getElementById('refFile').value='';}
-function newChat(){document.getElementById('gallery').innerHTML='';document.getElementById('prompt').value='';}
-async function testApi(){let u=document.getElementById('apiUrl').value.trim();if(!u){alert('Paste API URL dulu');return;}document.getElementById('apiStatus').innerText='Mengecek...';try{let r=await fetch(u+'/health');let d=await r.json();document.getElementById('apiStatus').innerText='✅ Konek! '+JSON.stringify(d);}catch(e){document.getElementById('apiStatus').innerText='❌ Gagal: '+e.message+' - Cek Colab masih jalan?';}}
-async function generate(){
-let api=document.getElementById('apiUrl').value.trim().replace(/\/$/,'');
-if(!api){alert('Paste API URL Colab dulu di atas!');return;}
-let prompt=document.getElementById('prompt').value.trim();
-if(!prompt){alert('Ketik prompt dulu!');return;}
-let st=document.getElementById('status');st.innerText='Generating... tunggu 10-20 detik, jangan refresh';
-let hist=document.getElementById('hist');let hi=document.createElement('div');hi.className='hist-item';hi.innerText=prompt;hist.prepend(hi);
-let payload={prompt:prompt+' , '+document.getElementById('style').value, negative_prompt:document.getElementById('neg').value, width:parseInt(document.getElementById('wInput').value), height:parseInt(document.getElementById('hInput').value), num_variations:variasi, steps:parseInt(document.getElementById('steps').value), guidance_scale:parseFloat(document.getElementById('cfg').value), seed:document.getElementById('seed').value?parseInt(document.getElementById('seed').value):null, mode:mode, strength:parseFloat(document.getElementById('strength').value), ref_image:refData};
-try{
-let r=await fetch(api+'/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-let d=await r.json();
-let g=document.getElementById('gallery');g.innerHTML='';
-d.images.forEach((b64,i)=>{
-let div=document.createElement('div');div.className='card';
-div.innerHTML='<img src="data:image/png;base64,'+b64+'"><div style="font-size:12px;margin-top:6px">Variasi '+(i+1)+' • Seed '+d.seeds[i]+'</div><div class="actions"><button onclick="downloadImg(\''+b64+'\','artrisa-'+Date.now()+'-'+i+'.png\')">Download</button><button onclick="useAsRef(\''+b64+'\')">Jadikan Referensi</button><button onclick="regen()">Buat Variasi Lagi</button></div>';
-g.appendChild(div);
-});
-st.innerText='✅ Selesai! '+d.images.length+' gambar jadi.';
-}catch(e){st.innerText='❌ Error: '+e.message;}
-}
-function downloadImg(b64,name){let a=document.createElement('a');a.href='data:image/png;base64,'+b64;a.download=name;a.click();}
-function useAsRef(b64){refData='data:image/png;base64,'+b64;let p=document.getElementById('preview');p.src=refData;p.style.display='block';setMode('img');alert('Sudah jadi referensi. Ganti prompt, klik Generate lagi.');}
-function regen(){generate();}
-</script>
-</body>
-</html>
+function api(){return document.getElementById('api').value.replace(/\/$/,'');}
+async function test(){try{let r=await fetch(api()+'/health');let j=await r.json();document.getElementById('st').innerText='Konek: '+j.model;}catch(e){document.getElementById('st').innerText='Tidak konek, cek API URL + Colab masih jalan?';}}
+async function gen(){let parts=document.getElementById('ratio').value.split('x');let w=parseInt(parts[0]);let h=parseInt(parts[1]);let seedVal=document.getElementById('seed').value;let body={prompt:document.getElementById('p').value,width:w,height:h,steps:30,guidance_scale:7.5,seed:seedVal?parseInt(seedVal):null};document.getElementById('out').innerHTML='Lagi bikin gambar SDXL...';let r=await fetch(api()+'/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let j=await r.json();document.getElementById('out').innerHTML='<img src="data:image/png;base64,'+j.images[0]+'"><p>Seed: '+j.seeds[0]+'</p><a href="data:image/png;base64,'+j.images[0]+'" download="artrisa-sdxl.png"><button>Download</button></a>';}
+</script></body></html>
